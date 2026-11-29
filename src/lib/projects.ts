@@ -1,5 +1,14 @@
 export const projects = [
   {
+    id: "nemo",
+    name: "Nemo",
+    category: "Privacy-focused browser",
+    description:
+      "Explore the web in a temporary session with tabbed browsing, download controls, and an ocean-inspired workspace. An early desktop prototype with clear privacy boundaries.",
+    tags: ["Temporary sessions", "Downloads", "Dark / Light"],
+    sourceOnly: true,
+  },
+  {
     id: "edith",
     name: "EDITH",
     category: "Debugging workbench",

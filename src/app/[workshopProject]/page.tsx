@@ -2,13 +2,22 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Activity, AudioLines, FileDiff, History, Mic, Settings2, ArrowLeft, ArrowUpRight, Braces, Database, Download, GitBranch, Github, ListTree, Network, PanelLeft, Send, Table2 } from "lucide-react";
+import { ShieldCheck, PanelsTopLeft, Activity, AudioLines, FileDiff, History, Mic, Settings2, ArrowLeft, ArrowUpRight, Braces, Database, Download, GitBranch, Github, ListTree, Network, PanelLeft, Send, Table2 } from "lucide-react";
 import ProjectIcon from "@/components/ProjectIcon";
 import { projects } from "@/lib/projects";
 import styles from "../ultron/ultron.module.css";
 import theme from "./workshop.module.css";
 
 const details = {
+  nemo: {
+    tagline: "Your own corner of the open web.",
+    platform: "macOS development prototype · Electron + React · No packaged release yet",
+    features: [
+      { icon: ShieldCheck, title: "Start with a clean session", text: "Browse with temporary site data and start a new session to close tabs and clear cookies and storage. This does not hide your IP or provide anonymity." },
+      { icon: PanelsTopLeft, title: "Find your browsing rhythm", text: "Open and switch tabs, navigate back and forward, and choose a dark or light ocean-inspired interface with gently animated sea life." },
+      { icon: Download, title: "Keep downloads in view", text: "Choose where files are saved, follow download progress, cancel active transfers, and open completed files from a side panel." },
+    ],
+  },
   edith: {
     tagline: "See what happens between request and response.",
     platform: "Desktop debugging workbench",
@@ -86,6 +95,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function WorkspacePreview({ id }: { id: ProjectId }) {
+  if (id === "nemo") {
+    return (
+      <figure id="workspace" className={styles.figure}>
+        <Image className={theme.screenshot} src="/projects/nemo-browser.webp" width={1320} height={877} sizes="(max-width: 768px) 100vw, 900px" alt="Nemo browser development preview with ocean-themed new tab, temporary session controls, and a dark or light interface" />
+        <figcaption>Nemo · development preview with temporary browsing sessions. No built-in VPN or anonymity guarantee.</figcaption>
+      </figure>
+    );
+  }
   if (id === "edith") {
     return (
       <figure id="workspace" className={styles.figure}>
@@ -197,6 +214,13 @@ export default async function WorkshopProjectPage({ params }: Props) {
             <article key={title}><Icon size={22} aria-hidden="true" /><h2>{title}</h2><p>{text}</p></article>
           ))}
         </section>
+        {id === "nemo" && (
+          <section id="getting-started" className={theme.gettingStarted}>
+            <h2>Explore the Nemo prototype</h2>
+            <p>Nemo is in active development and has no packaged release yet. In an application development checkout, use Node.js 24, run <code>npm ci</code>, then <code>npm start</code>. It has not been independently security audited and is not intended for sensitive or anonymous browsing.</p>
+            <a href={`${repository}#readme`}>Follow development on GitHub <ArrowUpRight size={15} /></a>
+          </section>
+        )}
         {id === "lyla" && (
           <section id="getting-started" className={theme.gettingStarted}>
             <h2>Run LYLA from source</h2>

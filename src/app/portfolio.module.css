@@ -1053,3 +1053,5 @@
 .projectDetailsLink::after { content: ""; position: absolute; inset: 0; border-radius: 9px; }
 .projectDetailsLink:focus-visible::after { outline: 2px solid var(--project-color); outline-offset: 4px; }
 .project:has(.projectDetailsLink) .projectActions a { position: relative; z-index: 1; }
+
+.project[data-project="nemo"] { --project-color: #76cec9; }

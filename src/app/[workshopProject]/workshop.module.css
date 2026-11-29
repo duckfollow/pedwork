@@ -92,3 +92,5 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.page[data-workshop-project="nemo"] { --accent: #76cec9; --glow: #173449; }
