@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ShieldCheck, PanelsTopLeft, Activity, AudioLines, FileDiff, History, Mic, Settings2, ArrowLeft, ArrowUpRight, Braces, Database, Download, GitBranch, Github, ListTree, Network, PanelLeft, Send, Table2 } from "lucide-react";
+import { ShieldCheck, PanelsTopLeft, Activity, AudioLines, FileDiff, History, Globe, Mic, Settings2, ArrowLeft, ArrowUpRight, Braces, Database, Download, GitBranch, Github, ListTree, Network, PanelLeft, Send, Table2 } from "lucide-react";
 import ProjectIcon from "@/components/ProjectIcon";
 import { projects } from "@/lib/projects";
 import styles from "../ultron/ultron.module.css";
@@ -56,11 +56,12 @@ const details = {
   },
   lyla: {
     tagline: "Talk with your assistant in Thai.",
-    platform: "iPhone · iOS 17+ · SwiftUI prototype",
+    platform: "macOS desktop · Tauri, Rust, and React · Run from source",
     features: [
-      { icon: Mic, title: "Speak in Thai", text: "Tap to talk and follow the live transcript as you speak." },
-      { icon: AudioLines, title: "Listen to replies", text: "Hear responses in an iOS voice and follow the highlighted text as LYLA reads." },
-      { icon: Settings2, title: "Connect to Ollama", text: "Choose an Ollama endpoint and model on your Mac, or use the echo mode to test speech without a model." },
+      { icon: Mic, title: "Speak in Thai", text: "Record a question and review the Thai transcript from Whisper before sending it to Ollama." },
+      { icon: AudioLines, title: "Listen to replies", text: "Hear VachanaTTS2 read replies in Thai, including phonetic readings of English words. LYLA’s face moves with the speech." },
+      { icon: Database, title: "Pick up where you left off", text: "Continue from the last six exchanges. Use the memory panel to save and remove things you want LYLA to remember." },
+      { icon: Globe, title: "Look up unfamiliar topics", text: "Search Thai and English Wikipedia without an API key. LYLA summarises the results and links to the sources." },
     ],
   },
 };
@@ -126,11 +127,11 @@ function WorkspacePreview({ id }: { id: ProjectId }) {
       <figure id="workspace" className={styles.figure}>
         <div className={theme.voicePreview} aria-hidden="true">
           <div className={theme.voiceHeader}><strong>LYLA</strong><Settings2 size={18} /></div>
-          <div className={theme.voiceOrb}><AudioLines size={42} /></div>
-          <p lang="th">พร้อมฟัง</p>
-          <span className={theme.voicePrompt} lang="th"><Mic size={17} /> แตะเพื่อพูด</span>
+          <div className={theme.voiceFace}><span /><span /></div>
+          <p lang="th">พร้อมคุย</p>
+          <span className={theme.voicePrompt} lang="th"><Mic size={17} /> กดพูด</span>
         </div>
-        <figcaption>Illustration of LYLA’s Thai voice interface.</figcaption>
+        <figcaption>Illustration of LYLA’s macOS voice interface.</figcaption>
       </figure>
     );
   }
@@ -224,7 +225,7 @@ export default async function WorkshopProjectPage({ params }: Props) {
         {id === "lyla" && (
           <section id="getting-started" className={theme.gettingStarted}>
             <h2>Run LYLA from source</h2>
-            <p>Open <code>LYLA.xcodeproj</code> in Xcode and run the LYLA scheme on an iPhone with iOS 17 or later, or in Simulator. To generate replies, connect LYLA to Ollama running on your Mac.</p>
+            <p>Install Rust, Node.js, Xcode Command Line Tools, and Ollama. In the LYLA repository, run <code>npm ci</code> and <code>npm run dev</code>. Run <code>sh scripts/setup-microphone.sh</code> for voice input and <code>sh scripts/setup-voice.sh</code> for spoken replies.</p>
             <a href={`${repository}#readme`}>Read the setup instructions <ArrowUpRight size={15} /></a>
           </section>
         )}

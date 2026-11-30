@@ -53,8 +53,8 @@ export const projects = [
     name: "LYLA",
     category: "Thai voice assistant",
     description:
-      "A SwiftUI prototype for talking with an AI assistant in Thai. Send transcribed speech to Ollama on your Mac and hear the response with an iOS voice.",
-    tags: ["iOS", "Thai speech", "Ollama"],
+      "A macOS voice assistant for Thai conversation. Speak or type, hear replies in Thai, and pick up where you left off with local memory.",
+    tags: ["macOS", "Thai speech", "Ollama"],
     sourceOnly: true,
   },
 ];

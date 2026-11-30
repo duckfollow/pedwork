@@ -34,7 +34,7 @@
 .results th { color: var(--accent); }
 
 .page[data-workshop-project="natalie"] { --accent: #aaa8ff; --glow: #292549; }
-.page[data-workshop-project="lyla"] { --accent: #ffb55e; --glow: #3b2519; }
+.page[data-workshop-project="lyla"] { --accent: #d4f68b; --glow: #263e31; }
 
 .voicePreview {
   display: grid;
@@ -43,9 +43,9 @@
   width: min(100%, 300px);
   margin-inline: auto;
   padding: 24px 20px;
-  border: 1px solid #63442e;
+  border: 1px solid #426456;
   border-radius: 28px;
-  background: linear-gradient(#2b1b14, #14100e);
+  background: linear-gradient(#263e34, #14221d);
 }
 .voiceHeader {
   display: flex;
@@ -54,16 +54,24 @@
   width: 100%;
   letter-spacing: .2em;
 }
-.voiceOrb {
-  display: grid;
-  place-items: center;
-  width: 112px;
-  aspect-ratio: 1;
+.voiceFace {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 27px;
+  width: min(100%, 178px);
+  aspect-ratio: 1.65;
   margin-top: 12px;
-  border: 1px solid #ab663f;
+  border: 1px solid #596f61;
+  border-radius: 23px;
+  background: repeating-linear-gradient(0deg, #ffffff08 0 1px, transparent 1px 5px), #132019;
+}
+.voiceFace span {
+  width: 19px;
+  aspect-ratio: 1 / 1.16;
   border-radius: 50%;
-  color: var(--accent);
-  background: radial-gradient(#684026, #302018);
+  background: var(--accent);
+  box-shadow: 0 0 12px #c3f28d8c;
 }
 .voicePreview p { margin: 0; }
 .voicePrompt {
@@ -76,7 +84,7 @@
   padding: 10px;
   border-radius: 999px;
   background: var(--accent);
-  color: #21150f;
+  color: #18251a;
   font-weight: 650;
 }
 .gettingStarted {
