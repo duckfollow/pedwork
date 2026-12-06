@@ -20,7 +20,7 @@ Pedwork is a modern, stylish personal profile web app built with Next.js and Rea
 
 ### Prerequisites
 
-- Node.js (v18+ recommended)
+- Node.js 20.18.1 or newer (22+ recommended)
 - npm
 
 ### Installation
@@ -44,6 +44,33 @@ Open [http://localhost:3002](http://localhost:3002) in your browser.
 npm run build
 npm start
 ```
+
+## Search API for LYLA
+
+Set `PEDWORK_SEARCH_API_KEY` in the deployment's server environment and redeploy.
+Generate a key with `openssl rand -hex 32`. For local development, set the
+variable in `.env.local` before starting Next.js. Keep the key in LYLA's native
+backend when making requests.
+
+`GET /api/search?q=<query>` accepts a single query of 1–500 characters. Send the
+key as a Bearer token over HTTPS.
+
+```bash
+curl --get 'https://YOUR-PEDWORK-DOMAIN/api/search' \
+  --header "Authorization: Bearer ${PEDWORK_SEARCH_API_KEY}" \
+  --data-urlencode 'q=ประวัติกรุงเทพมหานคร'
+```
+
+The response contains `provider` (`brave`, `bing`, or `wikipedia`) and up to
+five `results`. Each result has `title`, `link`, and `snippet` fields.
+An empty search returns `200` with an empty `results` array.
+
+The API reads public Brave and Bing result pages and falls back to Thai and
+English Wikipedia. No upstream API key is needed. Web results depend on whether
+the providers serve their result pages to your deployment and on their current
+HTML structure. An invalid query returns `400`, a missing or invalid token
+returns `401`, an unavailable search returns `502`, and a missing server key
+returns `503`. All error responses contain an `error` code.
 
 ## Customization
 
