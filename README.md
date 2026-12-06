@@ -72,6 +72,10 @@ HTML structure. An invalid query returns `400`, a missing or invalid token
 returns `401`, an unavailable search returns `502`, and a missing server key
 returns `503`. All error responses contain an `error` code.
 
+Filter Vercel Runtime Logs for `pedwork.search` to see status, duration, and
+provider or error code. The response header `X-Pedwork-Request-Id` identifies
+the same entry. Application logs omit the query and API key.
+
 ## Customization
 
 - **Profile Info**: Edit `src/app/page.tsx` to change your name, avatar, and contact links.
