@@ -10,6 +10,12 @@ type WikipediaPage = {
 
 const maxResults = 5;
 const maxHtmlBytes = 4 * 1024 * 1024;
+const thaiText = /\p{Script=Thai}/u;
+const thaiWords = new Intl.Segmenter("th", { granularity: "word" });
+const genericThaiTerms = new Set([
+  "คือ", "อะไร", "อย่างไร", "ทำไม", "เมื่อไหร่", "ประวัติ", "ข้อมูล", "เกี่ยวกับ",
+  "ของ", "ใน", "ที่", "และ", "การ", "ความ", "เป็น", "ไหน", "ล่าสุด",
+]);
 const webProviders = [
   {
     name: "brave",
@@ -76,6 +82,25 @@ function httpsLink(href: string): string | undefined {
   }
 }
 
+function bingLink(href: string, base: URL) {
+  const link = httpsLink(href.startsWith("/ck/a?") ? new URL(href, base).href : href);
+  if (!link) return undefined;
+  const url = new URL(link);
+  if (!["www.bing.com", "bing.com"].includes(url.hostname) || url.pathname !== "/ck/a") {
+    return link;
+  }
+  const target = url.searchParams.get("u");
+  if (!target?.startsWith("a1")) return undefined;
+  return httpsLink(Buffer.from(target.slice(2), "base64url").toString("utf8"));
+}
+
+function thaiTopicTerms(query: string) {
+  return Array.from(thaiWords.segment(query.normalize("NFC").toLowerCase()))
+    .filter(({ segment, isWordLike }) =>
+      isWordLike && segment.length >= 2 && /\p{L}/u.test(segment) && !genericThaiTerms.has(segment))
+    .map(({ segment }) => segment);
+}
+
 function uniqueResults(results: SearchResult[]) {
   const unique = new Map<string, SearchResult>();
   for (const result of results) {
@@ -85,7 +110,11 @@ function uniqueResults(results: SearchResult[]) {
   return [...unique.values()];
 }
 
-async function searchWeb(provider: (typeof webProviders)[number], query: string) {
+async function searchWeb(
+  provider: (typeof webProviders)[number],
+  query: string,
+  topicTerms: string[],
+) {
   const url = new URL(provider.endpoint);
   url.searchParams.set("q", query);
   const $ = load(await readHtml(await fetchResults(url, "text/html")));
@@ -94,12 +123,15 @@ async function searchWeb(provider: (typeof webProviders)[number], query: string)
   for (const node of $(provider.results).toArray()) {
     const heading = $(node).find(provider.title).first();
     const href = heading.closest("a").attr("href") ?? "";
-    const link = httpsLink(provider.name === "brave" && href.startsWith("/go/v1/")
-      ? new URL(href, url).href
-      : href);
+    const link = provider.name === "bing"
+      ? bingLink(href, url)
+      : httpsLink(href.startsWith("/go/v1/") ? new URL(href, url).href : href);
     const title = heading.text().trim();
     const snippet = $(node).find(provider.snippet).first().text().trim();
-    if (link && title && snippet) results.push({ title, link, snippet });
+    if (!link || !title || !snippet) continue;
+    const text = `${title} ${snippet}`.normalize("NFC").toLowerCase();
+    if (topicTerms.length && !topicTerms.some(term => text.includes(term))) continue;
+    results.push({ title, link, snippet });
   }
   return uniqueResults(results);
 }
@@ -136,12 +168,14 @@ async function searchWikipedia(language: "th" | "en", query: string) {
 }
 
 export async function search(query: string) {
+  const isThai = thaiText.test(query);
+  const topicTerms = isThai ? thaiTopicTerms(query) : [];
   for (const provider of webProviders) {
-    const results = await searchWeb(provider, query).catch(() => []);
+    const results = await searchWeb(provider, query, topicTerms).catch(() => []);
     if (results.length) return { provider: provider.name, results };
   }
 
-  const languages = /\p{Script=Thai}/u.test(query) ? ["th", "en"] as const : ["en", "th"] as const;
+  const languages = isThai ? ["th", "en"] as const : ["en", "th"] as const;
   const wiki = await Promise.allSettled(languages.map(language => searchWikipedia(language, query)));
   if (wiki.every(result => result.status === "rejected")) {
     throw new Error("No search provider available");
